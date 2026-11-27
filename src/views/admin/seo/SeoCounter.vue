@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import api from "../../../api";
@@ -22,6 +21,36 @@ const {
 const saving = ref(false);
 const saveError = ref<string | null>(null);
 const saveSuccess = ref(false);
+
+const addCounter = () => {
+  counters.value.push({
+    id: -Date.now(),
+    name: "",
+    filename: null,
+    content: "",
+    type: 0,
+  });
+
+  saveSuccess.value = false;
+  saveError.value = null;
+};
+
+const removeCounter = async (id: number) => {
+  try {
+    await api.delete(`/admin/seo/counters/${id}`);
+
+    counters.value = counters.value.filter(
+        (counter) => counter.id !== id,
+    );
+
+    saveSuccess.value = false;
+    saveError.value = null;
+
+  } catch (e) {
+    console.error("Ошибка удаления счетчика", e);
+    saveError.value = "Ошибка удаления счетчика";
+  }
+};
 
 const saveCounters = async () => {
   saving.value = true;
@@ -73,11 +102,27 @@ onMounted(fetchCounters);
     <!-- Список счетчиков -->
     <div v-else class="space-y-6">
 
+      <!-- Счетчик -->
       <div
           v-for="counter in counters"
           :key="counter.id"
           class="border rounded-lg p-4 space-y-4"
       >
+        <!-- Заголовок и удаление -->
+        <div class="flex items-center justify-between gap-4">
+          <h3 class="font-semibold">
+            {{ counter.name || "Новый счетчик" }}
+          </h3>
+
+          <button
+              type="button"
+              @click="removeCounter(counter.id)"
+              class="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700"
+          >
+            Удалить
+          </button>
+        </div>
+
         <!-- Название -->
         <div>
           <label class="block font-medium mb-1">
@@ -88,6 +133,7 @@ onMounted(fetchCounters);
               v-model="counter.name"
               type="text"
               class="border rounded p-2 w-full"
+              placeholder="Google Analytics"
           />
         </div>
 
@@ -135,6 +181,7 @@ onMounted(fetchCounters);
               v-model="counter.content"
               rows="15"
               class="border rounded p-2 w-full font-mono text-sm"
+              placeholder="Вставьте код счетчика..."
           />
         </div>
 
@@ -143,6 +190,15 @@ onMounted(fetchCounters);
           Тип: {{ getTypeName(counter.type) }}
         </div>
       </div>
+
+      <!-- Добавление счетчика -->
+      <button
+          type="button"
+          @click="addCounter"
+          class="border border-blue-600 text-blue-600 px-4 py-2 rounded hover:bg-blue-50"
+      >
+        + Добавить счетчик
+      </button>
 
       <!-- Статус сохранения -->
       <div v-if="saveSuccess" class="text-green-600">
@@ -153,12 +209,13 @@ onMounted(fetchCounters);
         {{ saveError }}
       </div>
 
-      <!-- Общая кнопка -->
+      <!-- Общая кнопка сохранения -->
       <div class="flex justify-end">
         <button
+            type="button"
             @click="saveCounters"
             class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
-            :disabled="saving || counters.length === 0"
+            :disabled="saving"
         >
           {{ saving ? "Сохранение..." : "Сохранить все" }}
         </button>
