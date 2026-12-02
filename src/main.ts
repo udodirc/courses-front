@@ -1,6 +1,7 @@
 import { createApp } from 'vue';
 //import { createHead } from '@vueuse/head';
 import App from './App.vue';
+import { loadSeoCounters } from "../src/utils/seoCounters.ts";
 
 import pinia from './store';
 import piniaPersistedstate from 'pinia-plugin-persistedstate';
@@ -20,6 +21,7 @@ pinia.use(piniaPersistedstate);
 app.use(pinia);
 
 const auth = useAuthStore();
+await loadSeoCounters();
 
 auth.fetchUser().finally(() => {
     app.use(router);
