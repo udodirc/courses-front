@@ -21,7 +21,7 @@ pinia.use(piniaPersistedstate);
 app.use(pinia);
 
 const auth = useAuthStore();
-await loadSeoCounters();
+loadSeoCounters();
 
 auth.fetchUser().finally(() => {
     app.use(router);

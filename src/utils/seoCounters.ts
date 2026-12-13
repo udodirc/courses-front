@@ -8,48 +8,57 @@ interface Counter {
     type: number;
 }
 
-const executeScript = (original: HTMLScriptElement) => {
-    const script = document.createElement("script");
+interface CountersResponse {
+    data: Counter[];
+}
 
-    for (const attribute of original.attributes) {
-        script.setAttribute(attribute.name, attribute.value);
+const appendToHead = (content: string, counterId: number) => {
+    // Не добавляем один счётчик повторно
+    if (document.head.querySelector(`[data-seo-counter="${counterId}"]`)) {
+        return;
     }
 
-    script.textContent = original.textContent;
+    const template = document.createElement("template");
+    template.innerHTML = content.trim();
 
-    document.head.appendChild(script);
-};
+    const elements = Array.from(template.content.childNodes);
 
-const appendToHead = (content: string) => {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(content, "text/html");
-
-    doc.head.childNodes.forEach((node) => {
+    elements.forEach((node) => {
         if (node instanceof HTMLScriptElement) {
-            executeScript(node);
-        } else {
-            document.head.appendChild(node.cloneNode(true));
-        }
-    });
+            const script = document.createElement("script");
 
-    doc.body.childNodes.forEach((node) => {
-        if (node instanceof HTMLScriptElement) {
-            executeScript(node);
+            Array.from(node.attributes).forEach((attribute) => {
+                script.setAttribute(attribute.name, attribute.value);
+            });
+
+            script.textContent = node.textContent;
+
+            script.dataset.seoCounter = String(counterId);
+
+            document.head.appendChild(script);
         } else {
-            document.head.appendChild(node.cloneNode(true));
+            const element = node.cloneNode(true) as HTMLElement;
+
+            if (element instanceof HTMLElement) {
+                element.dataset.seoCounter = String(counterId);
+            }
+
+            document.head.appendChild(element);
         }
     });
 };
 
 export const loadSeoCounters = async () => {
     try {
-        const { data } = await api.get<Counter[]>("/seo/counters");
+        const { data } = await api.get<CountersResponse>("/seo/counters");
 
-        data.forEach((counter) => {
-            if (counter.content) {
-                appendToHead(counter.content);
+        data.data.forEach((counter) => {
+            if (counter.type === 0 && counter.content) {
+                appendToHead(counter.content, counter.id);
             }
         });
+
+        console.log("SEO counters loaded:", data.data);
     } catch (error) {
         console.error("Ошибка загрузки SEO счетчиков", error);
     }
