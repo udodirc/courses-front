@@ -109,6 +109,7 @@ const routes: Array<RouteRecordRaw & { meta?: AppRouteMeta }> = [
             { path: '/admin/telegram-messages/create', name: 'AdminTelegramMessageCreate', component: () => import('../views/admin/telegram_messages/TelegramMessageCreate.vue') },
             { path: 'telegram-messages/:id/edit', name: 'AdminTelegramMessageEdit', component: () => import('../views/admin/telegram_messages/TelegramMessageEdit.vue') },
             { path: '/admin/telegram-messages/:id', name: 'AdminTelegramMessageShow', component: () => import('../views/admin/telegram_messages/TelegramMessageShow.vue') },
+            { path: 'seo-counters', name: 'AdminSeoCounter', component: () => import('../views/admin/seo/SeoCounter.vue') },
         ],
     },
 

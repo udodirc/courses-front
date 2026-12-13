@@ -100,6 +100,13 @@ const allMenu: MenuItem[] = [
     ],
   },
   { name: "F.A.Q", path: "/admin/faq", icon: "fas fa-clone" },
+  {
+    name: "SEO",
+    icon: "fa fa-book",
+    children: [
+      { name: "SEO счетчики", path: "/admin/seo-counters" },
+    ],
+  },
   { name: "Настройки", path: "/admin/settings", icon: "fas fa-cogs" },
 ];
 
